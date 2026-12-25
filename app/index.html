@@ -1,69 +1,213 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Mon Instagram</title>
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Mon Instagram</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#17111f">
 <meta name="apple-mobile-web-app-title" content="Mon Instagram"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--a:#5B4B8A;--t:#1d1d1f;--g:#6e6e73;--l:#f2f2f5}
+:root{color-scheme:dark;--bg:#17111f;--ink:#f7f3ec;--muted:#cdc4d5;--subtle:#b1a7bc;--line:rgba(240,232,246,.13);--bord:rgba(244,236,250,.18);
+--accent:#efe0bd;--accent-ink:#2c1c3b;--prune:#b693d1;--ambre:#ffc75a;--vert:#8fdcab;--rouge:#ff9079;--bleu:#a9c4f0;
+--verre:rgba(32,23,45,.72);--plein:rgba(30,22,42,.95);--puce:rgba(240,232,246,.07);--ombre:inset 0 1px 0 rgba(255,255,255,.07),0 12px 38px rgba(12,6,20,.2);--flou:blur(24px) saturate(135%)}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--t);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:2}
-nav button{white-space:nowrap;padding:8px 11px}
-main{padding:8px 16px 48px;max-width:760px;margin:0 auto}
-h1{font-size:28px;letter-spacing:-.02em;margin:14px 0 18px}
-h2{font-size:18px;margin:28px 0 10px}
-button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--l);color:var(--t);cursor:pointer}
-button.p{background:var(--a);color:#fff}
-button.n{background:none;color:var(--g)}
-button[aria-current]{background:var(--t);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-label{display:block;margin:14px 0 0;font-weight:600;font-size:14px}
-input,textarea,select{display:block;width:100%;font:inherit;padding:10px;margin-top:5px;border:1px solid #d2d2d7;border-radius:10px;background:#fff;color:var(--t);font-weight:400}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+#fond{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(16,10,24,.72),rgba(16,10,24,.18) 45%,rgba(16,10,24,.4)),linear-gradient(180deg,rgba(16,10,24,.45),rgba(16,10,24,.15) 35%,rgba(16,10,24,.75)),url('https://images.unsplash.com/photo-1790873061072-b7ed0660da08?w=2200&q=72&auto=format&fit=crop') center/cover,var(--bg);transition:filter .25s}
+body:not([data-ong="accueil"]) #fond{filter:brightness(.55) saturate(.8)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;transition:background .16s,color .16s}
+button:disabled{opacity:.45;cursor:default}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.verre,#menu,#dock,.bloc,.kpi,.carte,.rech,.rond{border:1px solid var(--bord);box-shadow:var(--ombre);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou)}
+
+/* menu latéral */
+#menu{position:fixed;top:18px;left:18px;bottom:18px;width:230px;border-radius:29px;background:rgba(24,16,35,.7);padding:18px 12px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;scrollbar-width:none;z-index:8}
+.lg{display:flex;align-items:center;gap:12px;padding:0 6px 14px}
+.lg .mq{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#3a2350;border:1px solid rgba(255,255,255,.14);color:var(--accent)}
+.lg .mq svg{width:24px;height:24px}
+.lg strong{display:block;font-size:13px;letter-spacing:-.2px;line-height:1.25}.lg small{display:block;font-size:11px;color:var(--subtle);margin-top:3px}
+.grp{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:15px 12px 6px;border-top:1px solid var(--line);margin-top:6px;color:var(--c)}
+.grp svg{width:13px;height:13px;transition:transform .16s}.grp[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.tab{display:flex;align-items:center;gap:11px;width:100%;flex:none;text-align:left;font-size:14px;font-weight:500;color:#ddd5e4;border:1px solid transparent;border-radius:12px;padding:7px 12px;min-height:36px}
+.tab svg{color:var(--c,var(--accent))}
+.tab:hover{background:rgba(255,255,255,.07)}
+.tab[aria-current]{background:rgba(239,224,189,.13);border-color:rgba(239,224,189,.2);color:#fffaf0;font-weight:600}
+.pastille{margin-left:auto;background:var(--rouge);color:#2a0d06;font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 7px;min-width:23px;text-align:center}
+.sys{margin-top:auto;display:flex;gap:9px;padding:14px 10px 4px;font-size:12px}
+.sys i{width:8px;height:8px;border-radius:50%;background:var(--ambre);margin-top:5px;flex:none}.sys.on i{background:var(--vert)}
+.sys small{display:block;font-size:11px;color:var(--subtle);margin-top:2px}
+
+/* haut de page */
+#zone{padding:18px 22px 40px 268px;max-width:1520px;margin:0 auto}
+#haut{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.miette{font-size:14px;color:var(--muted);display:flex;gap:11px}.miette b{color:var(--ink);font-weight:600}
+.rech{display:flex;align-items:center;gap:10px;border-radius:50px;background:rgba(30,22,42,.62);padding:9px 14px;font-size:13px;min-width:250px}
+.rech kbd{margin-left:auto;font:11px Inter,sans-serif;border:1px solid var(--line);background:var(--puce);border-radius:5px;padding:3px 6px}
+.rond{width:42px;height:42px;border-radius:50%;background:rgba(30,22,42,.65);display:grid;place-items:center;flex:none}
+h1{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-1.6px;margin:22px 0 16px;text-shadow:0 3px 24px rgba(10,5,18,.45)}
+h1::after{content:".";color:var(--accent)}
+body[data-ong="accueil"] h1{font-size:46px;margin:78px 0 4px}
+.date{color:var(--muted);font-size:13px;margin:8px 0 0}.date::first-letter,.tete>span:first-child::first-letter{text-transform:uppercase}.tete>span:first-child{display:inline-block}
+
+/* blocs */
+.bloc{background:var(--verre);border-radius:23px;padding:4px 19px 16px;margin:0 0 17px;min-width:0}
+.bloc-t{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+.bloc h2{font-size:18px;font-weight:600;letter-spacing:-.4px;margin:10px 0 6px}
+.lien{color:var(--accent);font-size:13px;font-weight:600;padding:6px 0;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:17px;align-items:start}
+.vide{color:var(--muted);margin:4px 0 6px}
+.aide{color:var(--subtle);font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:13.5px;border-radius:13px;padding:10px 15px;background:rgba(40,30,56,.72);border:1px solid var(--bord);min-height:40px}
+.btn:hover{background:rgba(92,70,118,.7)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn.p:hover{background:#fff2d3}
+.btn.n{background:none;border-color:transparent;color:var(--muted)}
+.action{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.action:first-of-type{border-top:0}
+.action i{width:4px;align-self:stretch;border-radius:3px;background:var(--c)}
+.action b{display:block;font-size:14px}.action small{display:block;color:var(--muted);font-size:12.5px}
+.action>svg{margin-left:auto;color:var(--subtle)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{text-align:left;border-radius:18px;background:var(--puce);padding:13px 15px;box-shadow:none}
+.kpi small{display:block;font-size:12px;color:var(--muted)}.kpi b{display:block;font-size:25px;font-weight:600;line-height:1.2;color:var(--c)}
+.kpi:hover{background:rgba(240,232,246,.13)}
+.lignes>*+*{border-top:1px solid var(--line)}
+.ligne{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 0}
+.ligne .txt{flex:1;min-width:0}.ligne b,.ligne .txt span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ligne b{font-size:14px}.ligne .txt span{font-size:12px;color:var(--muted)}
+.jour{width:44px;height:42px;border-radius:11px;background:var(--puce);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.05}
+.jour small{font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--muted)}.jour b{font-size:17px}
+.vig{width:42px;height:52px;border-radius:9px;object-fit:cover;flex:none}
+.statut{font-size:12px;font-weight:700;border-radius:7px;padding:3px 9px;white-space:nowrap;background:var(--puce);color:var(--muted);display:inline-block}
+.avalider{background:var(--ambre);color:#2b1d02}.valide{background:rgba(169,196,240,.18);color:var(--bleu)}.publie{background:rgba(143,220,171,.17);color:var(--vert)}.incertain{background:var(--rouge);color:#2a0d06}
+.puces{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.puces button{border-radius:50px;padding:7px 14px;font-size:13px;font-weight:500;background:rgba(32,23,45,.7);border:1px solid var(--line)}
+.puces button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:17px;align-items:start}
+.carte{background:var(--verre);border-radius:23px;padding:15px;min-width:0}
+.carte .tete{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px;font-weight:600}
+.carte p{white-space:pre-line;margin:6px 0;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.rang{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.rang>*{flex:none;width:100%;aspect-ratio:4/5;border-radius:14px;object-fit:cover;scroll-snap-align:start}
+.rang.plusieurs>*{width:86%}
+.faux{display:flex;flex-direction:column;justify-content:center;padding:24px;white-space:pre-line;overflow:hidden}
+.faux b{font-size:23px;line-height:1.25}.faux p{font-size:15px;color:inherit}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.galerie figure{margin:0}.galerie img,.galerie .faux{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:13px}
+.galerie figcaption{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 2px}
+.galerie .faux{padding:14px}.galerie .faux b{font-size:14px}.galerie .faux p{display:none}
+.mois{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal>i{font-style:normal;font-size:11px;font-weight:700;color:var(--subtle);text-align:center}
+.cal button{min-height:92px;border-radius:13px;background:var(--puce);border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:8px;text-align:left;min-width:0}
+.cal button.plein{background:rgba(182,147,209,.2);border-color:rgba(182,147,209,.45)}
+.cal button.auj{outline:2px solid var(--accent)}
+.cal button b{font-size:13px}.cal button span.t{font-size:11.5px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cal .statut{font-size:10px;padding:1px 6px;margin-top:auto}
+label{display:block;margin:13px 0 0;font-weight:600;font-size:13px}
+input,textarea,select{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--bord);background:rgba(14,9,22,.55);font-weight:400}
+select option{background:var(--bg)}
 input[type=color]{height:44px;padding:4px}
-textarea{min-height:110px;resize:vertical}
-.ligne{display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer}
-.ligne>div:nth-child(2){flex:1;min-width:0}
-.ligne b,.ligne span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ligne span,.gris{color:var(--g);font-size:14px}
-.vig{width:52px;height:65px;border-radius:8px;object-fit:cover;flex:none}
-.rang{display:flex;gap:10px;overflow-x:auto;margin:10px 0;scroll-snap-type:x mandatory}
-.rang>*{flex:none;width:min(78%,300px);aspect-ratio:4/5;border-radius:12px;object-fit:cover;scroll-snap-align:start}
-.faux{display:flex;flex-direction:column;justify-content:center;padding:21px;white-space:pre-line;overflow:hidden}
-.faux b{font-size:21px;line-height:1.25}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
-.statut{font-size:13px;font-weight:600;white-space:nowrap}
-.avalider{color:#a35200}.valide,.publie{color:#1d7a38}.preparation,.passe{color:var(--g)}.incertain{color:#b3261e}
-.mois{display:flex;align-items:center;justify-content:space-between}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal i{font-style:normal;font-size:12px;color:var(--g);text-align:center}
-.cal button{aspect-ratio:1;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:8px;min-width:0}
-.cal button.plein{background:var(--a);color:#fff}
-.cal button.auj{outline:2px solid var(--t)}
-.cal small{font-size:10px;overflow:hidden;max-width:100%;white-space:nowrap}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.grille img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
-#info{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;padding:13px 16px;border-radius:12px;background:var(--t);color:#fff;display:none;z-index:3}
-</style></head><body>
-<nav id="nav"></nav><main id="m"><p class="gris">Chargement…</p></main><div id="info" role="status"></div>
+textarea{min-height:104px;resize:vertical}
+.editeur{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:17px;align-items:start}
+.editeur aside{position:sticky;top:18px}
+.barres{display:flex;align-items:flex-end;gap:12px;height:160px;padding-top:12px}
+.barres div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:12px;color:var(--muted)}
+.barres i{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:var(--prune);min-height:3px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cartes .bloc{margin:0;padding:16px 18px}.cartes h2{margin:0 0 6px;font-size:16px;color:var(--c)}.cartes p{margin:0;color:var(--muted);font-size:13.5px}
+
+/* recherche, messages, ouverture */
+#palette{position:fixed;inset:0;z-index:20;background:rgba(10,6,16,.6);display:none;padding:10vh 14px}
+#palette>div{max-width:560px;margin:0 auto;border-radius:22px;background:var(--plein);padding:12px;max-height:70vh;display:flex;flex-direction:column}
+#palette input{margin:0 0 6px}
+#res{overflow-y:auto}
+#res button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px;border-radius:11px}
+#res button small{margin-left:auto;color:var(--subtle)}
+#res button.sel{background:rgba(239,224,189,.14)}
+#info{position:fixed;left:16px;right:16px;bottom:22px;max-width:430px;margin:auto;padding:13px 17px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;display:none;z-index:30}
+#ouverture{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;transition:opacity .45s}
+#ouverture.fin{opacity:0;pointer-events:none}
+#ouverture svg{width:58px;height:58px;color:var(--accent);animation:lune 1.6s ease-in-out infinite alternate}
+@keyframes lune{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#dock,#burger,#voile{display:none}
+
+@media(max-width:899px){
+ #zone{padding:calc(10px + env(safe-area-inset-top)) 14px 108px}
+ #menu{top:8px;left:8px;bottom:8px;width:min(300px,86vw);background:var(--plein);transform:translateX(-110%);transition:transform .2s;z-index:12}
+ body.tiroir #menu{transform:none}
+ body.tiroir #voile{display:block;position:fixed;inset:0;background:rgba(10,6,16,.55);z-index:11}
+ .tab{min-height:44px}
+ #burger{display:grid}.miette{display:none}
+ .rech{min-width:0;width:42px;height:42px;border-radius:50%;padding:0;justify-content:center;margin-left:auto}.rech span,.rech kbd{display:none}
+ h1{font-size:33px;letter-spacing:-1.1px}
+ body[data-ong="accueil"] h1{font-size:33px;margin-top:40px}
+ .cols,.editeur{grid-template-columns:minmax(0,1fr)}.editeur aside{position:static;order:-1}
+ .bloc{padding:3px 15px 14px;border-radius:20px}
+ .cal{gap:4px}.cal button{min-height:52px;align-items:center;padding:5px 2px;border-radius:10px}.cal button span.t{display:none}
+ .cal .statut{width:8px;height:8px;padding:0;font-size:0;border-radius:50%}
+ .cal .statut.valide{background:var(--bleu)}.cal .statut.publie{background:var(--vert)}.cal .statut.preparation,.cal .statut.passe{background:var(--subtle)}
+ #dock{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:24px;background:rgba(36,26,50,.92);z-index:7}
+ #dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:17px;font-size:10.5px;font-weight:500;color:var(--muted)}
+ #dock button[aria-current]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+ #dock .pastille{position:absolute;top:3px;left:calc(50% + 5px);font-size:10px;padding:0 4px;min-width:17px}
+ #info{bottom:98px}
+}
+@media(prefers-reduced-transparency:reduce){.bloc,.carte,.kpi,#menu,#dock{background:#241a33!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body data-ong="accueil">
+<div id="fond" aria-hidden="true"></div>
+<div id="ouverture"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><p id="attente">Chargement…</p></div>
+<nav id="menu" aria-label="Menu"></nav><div id="voile"></div>
+<div id="zone"><div id="haut"></div><main id="m"></main></div>
+<nav id="dock" aria-label="Raccourcis"></nav>
+<div id="palette" role="dialog" aria-label="Rechercher"><div class="verre"><input id="q" placeholder="Une rubrique, un post…" autocomplete="off" aria-label="Rechercher"><div id="res"></div></div></div>
+<div id="info" role="status"></div>
 <script>
 // servie par Google : la clé est injectée ; hébergée sur GitHub : elle est lue après le # de l'adresse (jamais envoyée à GitHub)
 let CLE = "__CLE__";
 if (CLE.startsWith('__')) CLE = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const API = "https://script.google.com/macros/s/AKfycbyBo2dmDh6OT9wdU-gzg7zdKXK4_tomohNLezDXAxADcRk292fsuJ259C5JOK9P1ndHwQ/exec";
-const ONGLETS = ['Accueil','Calendrier','Posts','À valider','Photos','Historique','Réglages','Mode d’emploi'];
-const NOMS = { avalider:'À valider', valide:'Validé', preparation:'En préparation', publie:'Publié', passe:'Date passée', incertain:'À vérifier sur Instagram' };
+const ICO = {
+  accueil:'M4 11l8-6.5 8 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z',
+  planning:'M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.5 10h17M8 3v4M16 3v4',
+  valider:'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.3 12.4l2.6 2.6 4.9-5.4',
+  posts:'M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12h5M10 15.5h5',
+  historique:'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2',
+  inspis:'M12 3.5l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z',
+  photos:'M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2L9 4h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM12 9.3a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z',
+  visuels:'M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',
+  stats:'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  etat:'M3 12h4l2.5-6 4 12 2.5-6H21',
+  reglages:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  mode:'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7M12 16.8v.1',
+  rech:'M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.2-4.2',
+  menu:'M4 7h16M4 12h16M4 17h16', bas:'M6 9l6 6 6-6', droite:'M9 6l6 6-6 6', gauche:'M15 6l-6 6 6 6',
+  lune:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z', plus:'M12 5v14M5 12h14'
+};
+const PAGES = { accueil:['Accueil'], planning:['Planning'], valider:['À valider'], posts:['Posts'], historique:['Historique'], inspis:['Inspirations'], photos:['Photos'], visuels:['Visuels'], stats:['Statistiques'], etat:['État du système'], reglages:['Réglages'], mode:['Mode d’emploi'] };
+const GROUPES = [['pub','Publication','#c9a4e6',['planning','valider','posts','historique']], ['crea','Création','#ffb67a',['inspis','photos','visuels']], ['pil','Pilotage','#8fdcab',['stats','etat','reglages','mode']]];
+const NOMS = { avalider:'À valider', valide:'Validé', preparation:'En préparation', publie:'Publié', passe:'Date passée', incertain:'À vérifier' };
 const POLICES = [['Georgia, serif','Classique'],['system-ui, sans-serif','Moderne'],['"Trebuchet MS", sans-serif','Arrondie']];
-let S = null, PHOTOS = null, onglet = 'Accueil', edition = null, mois = null;
+let S = null, PHOTOS = null, INSPIS = null, INSPIS_HS = false, onglet = 'accueil', edition = null, mois = null, vue = 'mois', filtre = 'tous';
 
+const $ = id => document.getElementById(id);
 function el(tag, attrs, ...fils) {
   const e = document.createElement(tag);
   Object.entries(attrs || {}).forEach(([k, v]) => { if (k.startsWith('on')) e[k] = v; else if (k === 'style') e.style.cssText = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); });
-  e.append(...fils.flat().filter(f => f != null && f !== false));
+  e.append(...fils.flat(3).filter(f => f != null && f !== false));
   return e;
 }
+function ico(n) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICO[n]); s.append(p); return s;
+}
 const fr = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o || { weekday:'long', day:'numeric', month:'long' });
+const plus = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const s_ = n => n > 1 ? 's' : '';
 let minuterie;
-function info(t) { const i = document.getElementById('info'); i.textContent = t; i.style.display = 'block'; clearTimeout(minuterie); minuterie = setTimeout(() => i.style.display = 'none', 5000); }
+function info(t) { const i = $('info'); i.textContent = t; i.style.display = 'block'; clearTimeout(minuterie); minuterie = setTimeout(() => i.style.display = 'none', 5000); }
 const rpc = async (action, arg = null) => {
   if (window.google && google.script) return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko).appel(CLE, action, arg));
   let j;
@@ -78,143 +222,229 @@ async function faire(bouton, action, arg, message) {
   try { await rpc(action, arg); await charger(); if (message) info(message); rendre(); return true; }
   catch (e) { info(e.message); if (bouton) bouton.disabled = false; return false; }
 }
-function aller(o) { onglet = o; edition = null; rendre(); scrollTo(0, 0); }
+function aller(o) { onglet = o; edition = null; document.body.classList.remove('tiroir'); fermerRecherche(); rendre(); scrollTo(0, 0); }
+function chargerPhotos() { if (PHOTOS === null) { PHOTOS = false; rpc('photos').then(l => { PHOTOS = l; rendre(); }, e => { PHOTOS = null; info(e.message); }); } }
+function chargerInspis() { if (INSPIS === null && !INSPIS_HS) { INSPIS = false; rpc('inspis').then(l => { INSPIS = l; rendre(); }, () => { INSPIS_HS = true; rendre(); }); } }
 
+/* ---------- briques ---------- */
+const titre = p => p.slides[0].titre;
+const statut = p => el('span', { class:'statut ' + p.statut }, NOMS[p.statut]);
 function faux(s) {
   const c = S.config.couleurs || {};
   return el('div', { class:'faux', style:`background:${c.fond};color:${c.texte};font-family:${S.config.police}` }, el('b', {}, s.titre || ''), el('p', {}, s.texte || ''));
 }
-const visuels = p => el('div', { class:'rang' }, p.images && p.images.length ? p.images.map(u => el('img', { src:u, alt:'Visuel du post' })) : p.slides.map(faux));
-const statut = p => el('span', { class:'statut ' + p.statut }, NOMS[p.statut]);
-function vignette(p) {
-  const c = S.config.couleurs || {};
-  return p.images && p.images[0] ? el('img', { class:'vig', src:p.images[0], alt:'' }) : el('div', { class:'vig', style:`background:${c.accent}` });
-}
-const ligne = p => el('div', { class:'ligne', role:'button', tabindex:0, onclick:() => ouvrir(p), onkeydown:e => { if (e.key === 'Enter') ouvrir(p); } },
-  vignette(p), el('div', {}, el('b', {}, p.slides[0].titre), el('span', {}, fr(p.date))), statut(p));
-const liste = (posts, vide) => posts.length ? posts.map(ligne) : el('p', { class:'gris' }, vide);
-const nouveau = date => el('button', { class:'p', onclick:() => ouvrir(null, date) }, 'Nouveau post');
+const visuels = p => el('div', { class:'rang' + (p.slides.length > 1 ? ' plusieurs' : '') }, p.images && p.images.length ? p.images.map(u => el('img', { src:u, alt:'Visuel du post' })) : p.slides.map(faux));
+const tuileJour = d => el('span', { class:'jour' }, el('small', {}, fr(d, { weekday:'short' }).replace('.', '')), el('b', {}, String(+d.slice(8))));
+const ligne = p => el('button', { class:'ligne', onclick:() => ouvrir(p) }, tuileJour(p.date),
+  el('span', { class:'txt' }, el('b', {}, titre(p)), el('span', {}, `${p.slides.length > 1 ? 'Carrousel · ' + p.slides.length + ' images' : 'Image'} · ${fr(p.date, { day:'numeric', month:'long' })}`)), statut(p));
+const liste = (posts, vide) => posts.length ? el('div', { class:'lignes' }, posts.map(ligne)) : el('p', { class:'vide' }, vide);
+const bloc = (t, lien, ...fils) => el('section', { class:'bloc' }, el('div', { class:'bloc-t' }, el('h2', {}, t), lien ? el('button', { class:'lien', onclick:() => aller(lien[1]) }, lien[0] + ' →') : null), fils);
+const bouton = (t, f, cls = '') => el('button', { class:'btn ' + cls, onclick:f }, t);
+const nouveau = date => bouton('Nouveau post', () => ouvrir(null, date), 'p');
+const puces = (choix, actif, f) => el('div', { class:'puces' }, choix.map(([v, n]) => el('button', { 'aria-pressed':String(v === actif), onclick:() => f(v) }, n)));
+const kpi = (nom, n, couleur, cible) => el('button', { class:'kpi', style:`--c:${couleur}`, onclick:() => aller(cible) }, el('small', {}, nom), el('b', {}, String(n)));
 
-function ouvrir(p, date) {
+function ouvrir(p, date, depart) {
   edition = p ? { id:p.id, date:p.date, legende:p.legende, slides:p.slides.map(s => ({ ...s })), origine:p }
-              : { date: date || libre(), legende:'', slides:[{ titre:'', texte:'', image:'' }] };
-  if (!PHOTOS) rpc('photos').then(l => { PHOTOS = l; rendre(); }, e => info(e.message));
-  rendre(); scrollTo(0, 0);
+              : { date:date || libre(), legende:(depart && depart.legende) || '', slides:[{ titre:'', texte:'', image:(depart && depart.image) || '' }] };
+  document.body.classList.remove('tiroir'); fermerRecherche(); chargerPhotos(); rendre(); scrollTo(0, 0);
 }
 function libre() {
   const pris = new Set(S.posts.map(p => p.date));
-  const d = new Date(S.jour + 'T12:00:00');
-  do { d.setDate(d.getDate() + 1); } while (pris.has(d.toISOString().slice(0, 10)));
-  return d.toISOString().slice(0, 10);
+  let d = S.jour;
+  do { d = plus(d, 1); } while (pris.has(d));
+  return d;
 }
 
+/* ---------- pages ---------- */
 const VUES = {
-  'Accueil'() {
-    const aValider = S.posts.filter(p => p.statut === 'avalider');
+  accueil() {
+    const par = s => S.posts.filter(p => p.statut === s);
+    const aValider = par('avalider'), incertains = par('incertain'), passes = par('passe'), prepa = par('preparation');
+    const semaine = S.posts.filter(p => p.date >= S.jour && p.date <= plus(S.jour, 6));
     const suite = S.posts.filter(p => p.date >= S.jour && !['publie','incertain'].includes(p.statut));
-    const alertes = S.posts.filter(p => p.statut === 'incertain');
+    const recents = S.posts.filter(p => ['publie','incertain','passe'].includes(p.statut)).reverse().slice(0, 4);
+    const actions = [];
+    const action = (t, sous, couleur, f) => actions.push(el('button', { class:'action', style:`--c:var(--${couleur})`, onclick:f }, el('i'), el('span', {}, el('b', {}, t), el('small', {}, sous)), ico('droite')));
+    if (incertains.length) action(`${incertains.length} post${s_(incertains.length)} à vérifier sur Instagram`, 'La publication n’a pas pu être confirmée', 'rouge', () => aller('historique'));
+    if (aValider.length) action(`${aValider.length} post${s_(aValider.length)} à valider`, `Le plus proche : ${fr(aValider[0].date)}. Sans validation, il ne partira pas`, 'ambre', () => aller('valider'));
+    if (!semaine.length) action('Rien de prévu sur les 7 prochains jours', 'Créez un post ou demandez-en à Claude', 'prune', () => ouvrir(null));
+    if (passes.length) action(`${passes.length} post${s_(passes.length)} à la date dépassée`, 'Changez la date ou supprimez', 'bleu', () => { filtre = 'passe'; aller('posts'); });
+    if (prepa.length) action(`${prepa.length} visuel${s_(prepa.length)} en préparation`, 'Une à deux minutes', 'bleu', () => aller('planning'));
     return [
-      el('p', {}, S.actif && !S.verrou ? 'La publication attend le réglage de l’installateur.' : S.actif ? 'La publication est allumée : les posts validés partent à leur date.' : 'La publication est éteinte : rien ne part sur Instagram.'),
-      el('div', { class:'actions' }, nouveau(), aValider.length ? el('button', { onclick:() => aller('À valider') }, `Valider ${aValider.length} post${aValider.length > 1 ? 's' : ''}`) : null),
-      alertes.length ? [el('h2', {}, 'À vérifier'), alertes.map(ligne)] : null,
-      el('h2', {}, 'Prochains posts'), liste(suite.slice(0, 5), 'Rien de prévu. Créez un post ou demandez-en à Claude.')
-    ];
+      el('p', { class:'date' }, fr(S.jour, { weekday:'long', day:'numeric', month:'long' })),
+      el('div', { class:'actions' }, nouveau(), bouton('Ajouter des photos', () => aller('photos')), bouton('Ouvrir le planning', () => aller('planning'))),
+      el('div', { class:'cols' },
+        el('div', {},
+          bloc('Centre d’actions', null, actions.length ? actions : el('p', { class:'vide' }, 'Tout est à jour.')),
+          bloc('Les prochains posts', ['Planning','planning'], liste(suite.slice(0, 5), 'Rien de prévu pour l’instant.'))),
+        el('div', {},
+          bloc('Pilotage', ['Statistiques','stats'], el('div', { class:'kpis' },
+            kpi('À valider', aValider.length, 'var(--ambre)', 'valider'),
+            kpi('Validés, prêts', par('valide').length, 'var(--bleu)', 'planning'),
+            kpi('Prévus sur 7 jours', semaine.length, 'var(--prune)', 'planning'),
+            kpi('Publiés ce mois', par('publie').filter(p => p.date.slice(0, 7) === S.jour.slice(0, 7)).length, 'var(--vert)', 'historique'))),
+          bloc('Publication', ['Détail','etat'], el('p', { class:'vide' }, etatPublication())),
+          bloc('Activité récente', ['Historique','historique'], liste(recents, 'Aucun post publié pour l’instant.'))))];
   },
-  'Calendrier'() {
+  planning() {
+    const tete = puces([['mois','Calendrier'],['liste','Liste']], vue, v => { vue = v; rendre(); });
+    if (vue === 'liste') return [tete, bloc('À venir', null, liste(S.posts.filter(p => p.date >= S.jour), 'Rien de prévu.'), el('div', { class:'actions' }, nouveau()))];
     mois = mois || S.jour.slice(0, 7);
     const [a, m] = mois.split('-').map(Number);
-    const changer = n => { const d = new Date(Date.UTC(a, m - 1 + n, 1)); mois = d.toISOString().slice(0, 7); rendre(); };
+    const changer = n => { mois = new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7); rendre(); };
     const decalage = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7, nb = new Date(Date.UTC(a, m, 0)).getUTCDate();
-    const cases = ['L','M','M','J','V','S','D'].map(j => el('i', {}, j));
+    const cases = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(j => el('i', {}, j));
     for (let i = 0; i < decalage; i++) cases.push(el('span'));
     for (let j = 1; j <= nb; j++) {
       const date = `${mois}-${String(j).padStart(2, '0')}`, p = S.posts.find(x => x.date === date);
       cases.push(el('button', { class:(p ? 'plein' : '') + (date === S.jour ? ' auj' : ''), disabled:!p && date < S.jour,
-        'aria-label':fr(date) + (p ? ' : ' + p.slides[0].titre : ''), onclick:() => p ? ouvrir(p) : ouvrir(null, date) },
-        String(j), el('small', {}, p ? { avalider:'à valider', valide:'validé', publie:'publié', preparation:'en cours', passe:'passé', incertain:'à voir' }[p.statut] : '')));
+        'aria-label':fr(date) + (p ? ' : ' + titre(p) : ''), onclick:() => p ? ouvrir(p) : ouvrir(null, date) },
+        el('b', {}, String(j)), p ? [el('span', { class:'t' }, titre(p)), statut(p)] : null));
     }
-    return [el('div', { class:'mois' }, el('button', { 'aria-label':'Mois précédent', onclick:() => changer(-1) }, '‹'),
-      el('h2', {}, fr(mois + '-01', { month:'long', year:'numeric' })), el('button', { 'aria-label':'Mois suivant', onclick:() => changer(1) }, '›')),
-      el('div', { class:'cal' }, cases), el('p', { class:'gris' }, 'Touchez un jour libre pour créer un post, un jour coloré pour l’ouvrir.')];
+    return [tete, el('section', { class:'bloc' }, el('div', { class:'mois' },
+      el('button', { class:'rond', 'aria-label':'Mois précédent', onclick:() => changer(-1) }, ico('gauche')),
+      el('h2', {}, fr(mois + '-01', { month:'long', year:'numeric' })),
+      el('button', { class:'rond', 'aria-label':'Mois suivant', onclick:() => changer(1) }, ico('droite'))),
+      el('div', { class:'cal' }, cases), el('p', { class:'aide' }, 'Un jour libre crée un post, un jour coloré l’ouvre.'))];
   },
-  'Posts'() {
-    return [el('div', { class:'actions' }, nouveau()), liste(S.posts.filter(p => p.statut !== 'publie'), 'Aucun post.')];
-  },
-  'À valider'() {
+  valider() {
     const l = S.posts.filter(p => ['avalider','valide','preparation'].includes(p.statut));
-    if (!l.length) return el('p', { class:'gris' }, 'Rien à valider.');
-    return l.map(p => el('section', {}, el('h2', {}, fr(p.date)), statut(p), visuels(p), el('p', { style:'white-space:pre-line' }, p.legende),
-      el('div', { class:'actions' },
-        p.statut === 'avalider' ? el('button', { class:'p', onclick:e => faire(e.target, 'valider', { id:p.id, empreinte:p.empreinte, ok:true }, 'Post validé') }, 'Valider') : null,
-        p.statut === 'valide' ? el('button', { onclick:e => faire(e.target, 'valider', { id:p.id, empreinte:p.empreinte, ok:false }, 'Validation annulée') }, 'Annuler la validation') : null,
-        el('button', { onclick:() => ouvrir(p) }, 'Modifier'))));
+    if (!l.length) return bloc('Rien à valider', null, el('p', { class:'vide' }, 'Tout est traité.'), el('div', { class:'actions' }, nouveau()));
+    const attente = l.filter(p => p.statut === 'avalider');
+    return [
+      attente.length > 1 ? el('div', { class:'actions' }, bouton(`Tout valider (${attente.length})`, async e => {
+        if (!confirm(`Valider les ${attente.length} posts ? Vérifiez-les d’abord.`)) return;
+        e.target.disabled = true;
+        try { for (const p of attente) await rpc('valider', { id:p.id, empreinte:p.empreinte, ok:true }); info('Posts validés'); } catch (x) { info(x.message); }
+        await charger(); rendre();
+      })) : null,
+      el('div', { class:'grille' }, l.map(p => el('article', { class:'carte' },
+        el('div', { class:'tete' }, el('span', {}, fr(p.date)), statut(p)), visuels(p), el('p', {}, p.legende),
+        el('div', { class:'actions' },
+          p.statut === 'avalider' ? bouton('Valider', e => faire(e.target, 'valider', { id:p.id, empreinte:p.empreinte, ok:true }, 'Post validé'), 'p') : null,
+          p.statut === 'valide' ? bouton('Annuler la validation', e => faire(e.target, 'valider', { id:p.id, empreinte:p.empreinte, ok:false }, 'Validation annulée')) : null,
+          bouton('Modifier', () => ouvrir(p))))))];
   },
-  'Photos'() {
-    if (!PHOTOS) { rpc('photos').then(l => { PHOTOS = l; rendre(); }, e => info(e.message)); return el('p', { class:'gris' }, 'Chargement des photos…'); }
+  posts() {
+    const l = S.posts.filter(p => p.statut !== 'publie' && (filtre === 'tous' || p.statut === filtre));
+    return [el('div', { class:'actions' }, nouveau()),
+      puces([['tous','Tous'],['avalider','À valider'],['valide','Validés'],['preparation','En préparation'],['passe','Date passée']], filtre, v => { filtre = v; rendre(); }),
+      bloc(`${l.length} post${s_(l.length)}`, null, liste(l, 'Aucun post ici.'))];
+  },
+  historique() {
+    return bloc('Ce qui est passé', null, liste(S.posts.filter(p => ['publie','incertain','passe'].includes(p.statut)).reverse(), 'Aucun post publié pour l’instant.'));
+  },
+  inspis() {
+    chargerInspis();
+    if (INSPIS_HS) return bloc('Bientôt disponible', null, el('p', { class:'vide' }, 'Les inspirations s’activent à la prochaine mise à jour du logiciel.'));
+    if (!INSPIS) return el('p', { class:'vide' }, 'Chargement…');
+    const form = el('form', { onsubmit:async e => {
+      e.preventDefault(); const f = e.target.elements, b = e.submitter; b.disabled = true;
+      try { await rpc('ajouterInspi', { lien:f.lien.value.trim(), note:f.note.value.trim() }); INSPIS = null; info('Idée gardée'); } catch (x) { info(x.message); }
+      rendre();
+    } }, el('label', {}, 'Lien (Instagram, TikTok, Pinterest…)', el('input', { name:'lien', type:'url', placeholder:'https://' })),
+      el('label', {}, 'Ce qui vous plaît', el('textarea', { name:'note' })), el('div', { class:'actions' }, el('button', { class:'btn p' }, 'Garder l’idée')));
+    return el('div', { class:'cols' },
+      el('div', {}, INSPIS.length ? el('div', { class:'grille' }, [...INSPIS].reverse().map(i => el('article', { class:'carte' },
+        el('p', {}, i.note || 'Sans note'),
+        /^https?:\/\//i.test(i.lien || '') ? el('p', {}, el('a', { href:i.lien, target:'_blank', rel:'noopener noreferrer' }, 'Voir le modèle')) : null,
+        el('div', { class:'actions' }, bouton('En faire un post', () => ouvrir(null)),
+          bouton('Retirer', async e => { if (!confirm('Retirer cette idée ?')) return; e.target.disabled = true; try { await rpc('supprimerInspi', i.id); INSPIS = null; } catch (x) { info(x.message); } rendre(); }, 'n'))))) : bloc('Aucune idée gardée', null, el('p', { class:'vide' }, 'Collez ici les posts qui vous plaisent.'))),
+      bloc('Ajouter une idée', null, form));
+  },
+  photos() {
+    chargerPhotos();
     const champ = el('input', { type:'file', accept:'image/*', multiple:true, onchange:async e => {
       const fichiers = [...e.target.files]; e.target.disabled = true; info('Envoi en cours…');
       try { for (const f of fichiers) await rpc('photo', await reduire(f)); PHOTOS = await rpc('photos'); info('Photos ajoutées'); }
       catch (err) { info(err.message || 'Cette image ne peut pas être lue'); }
       rendre();
     } });
-    return [el('label', {}, 'Ajouter des photos', champ),
-      el('p', { class:'gris' }, 'N’envoyez que des photos que vous avez le droit d’utiliser. Pas de visage sans l’accord de la personne.'),
-      PHOTOS.length ? el('div', { class:'grille' }, PHOTOS.map(f => el('div', {}, el('img', { src:f.url, alt:f.nom }),
-        el('button', { class:'n', onclick:async e => { if (confirm('Supprimer cette photo ?') && await faire(e.target, 'supprimerPhoto', f.nom)) { PHOTOS = null; rendre(); } } }, 'Supprimer')))) : el('p', { class:'gris' }, 'Aucune photo.')];
+    return [bloc('Ajouter des photos', null, champ, el('p', { class:'aide' }, 'Uniquement des photos que vous avez le droit d’utiliser. Pas de visage sans l’accord de la personne.')),
+      !PHOTOS ? el('p', { class:'vide' }, 'Chargement des photos…') : bloc(`${PHOTOS.length} photo${s_(PHOTOS.length)}`, null, PHOTOS.length ? el('div', { class:'galerie' }, PHOTOS.map(f => el('figure', {},
+        el('img', { src:f.url, alt:f.nom, loading:'lazy' }),
+        el('figcaption', {}, el('button', { class:'lien', onclick:() => ouvrir(null, null, { image:f.nom }) }, 'En faire un post'),
+          bouton('Retirer', async e => { if (confirm('Supprimer cette photo ?') && await faire(e.target, 'supprimerPhoto', f.nom)) { PHOTOS = null; rendre(); } }, 'n'))))) : el('p', { class:'vide' }, 'Aucune photo.'))];
   },
-  'Historique'() {
-    return liste(S.posts.filter(p => ['publie','incertain','passe'].includes(p.statut)).reverse(), 'Aucun post publié pour l’instant.');
+  visuels() {
+    const tous = S.posts.flatMap(p => p.images && p.images.length ? p.images.map((u, i) => [p, el('img', { src:u, alt:titre(p), loading:'lazy' }), i]) : p.slides.map((s, i) => [p, faux(s), i])).reverse();
+    return bloc(`${tous.length} visuel${s_(tous.length)}`, null, tous.length ? el('div', { class:'galerie' }, tous.map(([p, v, i]) => el('figure', {}, v,
+      el('figcaption', {}, el('span', {}, `${fr(p.date, { day:'numeric', month:'short' })} · image ${i + 1}`), el('button', { class:'lien', onclick:() => ouvrir(p) }, 'Ouvrir'))))) : el('p', { class:'vide' }, 'Les visuels de vos posts apparaîtront ici.'));
   },
-  'Réglages'() {
+  stats() {
+    const n = s => S.posts.filter(p => p.statut === s).length;
+    const mo = Array.from({ length:6 }, (_, i) => { const [a, m] = S.jour.split('-').map(Number); return new Date(Date.UTC(a, m - 4 + i, 1)).toISOString().slice(0, 7); });
+    const total = mo.map(x => S.posts.filter(p => p.date.slice(0, 7) === x).length), max = Math.max(1, ...total);
+    return [bloc('Vos posts', null, el('div', { class:'kpis' }, kpi('Publiés', n('publie'), 'var(--vert)', 'historique'), kpi('Validés', n('valide'), 'var(--bleu)', 'planning'), kpi('À valider', n('avalider'), 'var(--ambre)', 'valider'), kpi('En préparation', n('preparation'), 'var(--prune)', 'posts'))),
+      bloc('Posts par mois', null, el('div', { class:'barres' }, mo.map((x, i) => el('div', {}, el('span', {}, String(total[i])), el('i', { style:`height:${total[i] / max * 100}%` }), el('span', {}, fr(x + '-01', { month:'short' })))))),
+      el('p', { class:'aide' }, 'Ces chiffres viennent du logiciel. Les vues et abonnés se lisent dans Instagram.')];
+  },
+  etat() {
+    const rangee = (t, sous, classe, mot) => el('div', { class:'ligne' }, el('span', { class:'txt' }, el('b', {}, t), el('span', {}, sous)), el('span', { class:'statut ' + classe }, mot));
+    const prepa = S.posts.filter(p => p.statut === 'preparation').length;
+    return [bloc('Automatisations', null, el('div', { class:'lignes' },
+      rangee('Publication sur Instagram', etatPublication(), S.actif && S.verrou ? 'publie' : 'avalider', S.actif && S.verrou ? 'Allumée' : S.actif ? 'En attente' : 'Éteinte'),
+      rangee('Verrou de l’installation', S.verrou ? 'Ouvert' : 'Fermé : rien ne peut partir', S.verrou ? 'publie' : '', S.verrou ? 'Ouvert' : 'Fermé'),
+      rangee('Fabrication des visuels', prepa ? `${prepa} en cours` : 'Aucun visuel en attente', prepa ? 'valide' : 'publie', prepa ? 'En cours' : 'À jour'),
+      rangee('Heure de publication', '18 h l’été, 17 h l’hiver. Un seul post par jour', '', 'Fixe')),
+      el('div', { class:'actions' }, bouton(S.actif ? 'Éteindre la publication' : 'Allumer la publication', e => { if (confirm(S.actif ? 'Éteindre la publication ?' : 'Allumer la publication ? Les posts validés partiront sur Instagram.')) faire(e.target, 'interrupteur', !S.actif); }, S.actif ? '' : 'p')))];
+  },
+  reglages() {
     const c = S.config, champ = (nom, props) => el('input', { name:nom, ...props });
+    const apercu = el('div', { class:'rang' });
     const form = el('form', { onsubmit:e => { e.preventDefault(); const f = e.target.elements;
-      faire(e.submitter, 'reglages', { marque:f.marque.value, signature:f.signature.value, police:f.police.value, couleurs:{ fond:f.fond.value, texte:f.texte.value, accent:f.accent.value } }, 'Réglages enregistrés'); } },
+      faire(e.submitter, 'reglages', { marque:f.marque.value, signature:f.signature.value, police:f.police.value, couleurs:{ fond:f.fond.value, texte:f.texte.value, accent:f.accent.value } }, 'Réglages enregistrés'); },
+      oninput:e => { const f = e.currentTarget.elements, x = apercu.firstChild; x.style.background = f.fond.value; x.style.color = f.texte.value; x.style.fontFamily = f.police.value; } },
       el('label', {}, 'Nom de la marque', champ('marque', { value:c.marque || '', required:true })),
       el('label', {}, 'Signature en bas des visuels', champ('signature', { value:c.signature || '' })),
       el('label', {}, 'Écriture', el('select', { name:'police' }, POLICES.map(([v, n]) => el('option', { value:v, selected:v === c.police }, n)))),
       [['fond','Couleur du fond'],['texte','Couleur du texte'],['accent','Couleur d’accent']].map(([k, n]) => el('label', {}, n, champ(k, { type:'color', value:c.couleurs[k] }))),
-      el('p', { class:'gris' }, 'Après un changement de style, les posts à venir sont à valider de nouveau.'),
-      el('div', { class:'actions' }, el('button', { class:'p' }, 'Enregistrer')));
-    return [el('h2', {}, 'Publication'),
-      el('p', {}, S.actif ? 'Allumée. Les posts validés partent à leur date.' : 'Éteinte. Rien ne part sur Instagram.'),
-      !S.verrou ? el('p', { class:'gris' }, 'Le verrou de l’installateur est encore fermé : rien ne partira avant qu’il soit ouvert.') : null,
-      el('button', { class:S.actif ? '' : 'p', onclick:e => { if (confirm(S.actif ? 'Éteindre la publication ?' : 'Allumer la publication ? Les posts validés partiront sur Instagram.')) faire(e.target, 'interrupteur', !S.actif); } }, S.actif ? 'Éteindre la publication' : 'Allumer la publication'),
-      el('h2', {}, 'Style des visuels'), form];
+      el('p', { class:'aide' }, 'Après un changement de style, les posts à venir sont à valider de nouveau.'),
+      el('div', { class:'actions' }, el('button', { class:'btn p' }, 'Enregistrer')));
+    apercu.append(faux({ titre:'Préparer sa consultation', texte:'Aperçu de votre style.' }));
+    return el('div', { class:'editeur' }, bloc('Style des visuels', null, form), el('aside', {}, el('div', { class:'carte' }, apercu)));
   },
-  'Mode d’emploi'() {
-    return [
-      ['Créer un post','Demandez à Claude, ou touchez « Nouveau post » et écrivez-le vous-même.'],
-      ['Valider','Un post part seulement si vous l’avez validé. Après une modification, validez-le de nouveau.'],
-      ['En préparation','Le visuel se fabrique, cela prend une à deux minutes.'],
-      ['Heure de publication','18 h l’été, 17 h l’hiver, au jour prévu. Un seul post par jour.'],
-      ['Tout arrêter','Réglages, puis « Éteindre la publication ».'],
-      ['Ce lien','Il donne accès à votre Instagram. Ne le transmettez à personne.']
-    ].map(([t, d]) => [el('h2', {}, t), el('p', {}, d)]);
+  mode() {
+    return el('div', { class:'cartes' }, [
+      ['Créer un post','Demandez à Claude, ou touchez « Nouveau post » et écrivez-le vous-même.','#c9a4e6'],
+      ['Valider','Un post part seulement si vous l’avez validé. Après une modification, validez-le de nouveau.','#ffc75a'],
+      ['En préparation','Le visuel se fabrique, cela prend une à deux minutes.','#a9c4f0'],
+      ['Heure de publication','18 h l’été, 17 h l’hiver, au jour prévu. Un seul post par jour.','#8fdcab'],
+      ['Tout arrêter','État du système, puis « Éteindre la publication ».','#ff9079'],
+      ['Rechercher','Ctrl K (ou la loupe) pour trouver une rubrique ou un post.','#ffb67a'],
+      ['Ce lien','Il donne accès à votre Instagram. Ne le transmettez à personne.','#efe0bd']
+    ].map(([t, d, c]) => el('section', { class:'bloc', style:`--c:${c}` }, el('h2', {}, t), el('p', {}, d))));
   }
 };
+const etatPublication = () => S.actif && !S.verrou ? 'La publication attend le réglage de l’installateur.' : S.actif ? 'Allumée : les posts validés partent à leur date.' : 'Éteinte : rien ne part sur Instagram.';
 
 function editeur() {
   const d = edition, o = d.origine, fige = o && ['publie','incertain'].includes(o.statut);
-  if (fige) return [el('h1', {}, fr(d.date)), statut(o), visuels(o), el('p', { style:'white-space:pre-line' }, o.legende), el('button', { onclick:() => aller(onglet) }, 'Retour')];
+  if (fige) return [el('h1', {}, fr(d.date)), el('article', { class:'carte', style:'max-width:430px' }, el('div', { class:'tete' }, statut(o)), visuels(o), el('p', {}, o.legende), el('div', { class:'actions' }, bouton('Retour', () => aller(onglet))))];
   const apercu = el('div', { class:'rang' });
-  const redessiner = () => { apercu.textContent = ''; apercu.append(...d.slides.map(faux)); };
+  const redessiner = () => { apercu.textContent = ''; apercu.className = 'rang' + (d.slides.length > 1 ? ' plusieurs' : ''); apercu.append(...d.slides.map(faux)); };
   const saisir = (obj, k) => e => { obj[k] = e.target.value; redessiner(); };
   redessiner();
-  const zones = d.slides.map((s, i) => el('section', {}, el('h2', {}, 'Image ' + (i + 1)),
+  const zones = d.slides.map((s, i) => bloc('Image ' + (i + 1), null,
     el('label', {}, 'Titre', el('input', { value:s.titre || '', oninput:saisir(s, 'titre') })),
     el('label', {}, 'Texte', el('textarea', { oninput:saisir(s, 'texte') }, s.texte || '')),
     el('label', {}, 'Photo', el('select', { onchange:saisir(s, 'image') }, el('option', { value:'' }, 'Sans photo'),
       [...new Set([...(PHOTOS || []).map(f => f.nom), s.image].filter(Boolean))].map(n => el('option', { value:n, selected:n === s.image }, n)))),
-    d.slides.length > 1 ? el('button', { class:'n', onclick:() => { d.slides.splice(i, 1); rendre(); } }, 'Retirer cette image') : null));
-  return [el('h1', {}, d.id ? 'Modifier le post' : 'Nouveau post'), o ? statut(o) : null,
-    el('label', {}, 'Date de publication', el('input', { type:'date', value:d.date, min:S.jour, onchange:e => d.date = e.target.value })),
-    el('label', {}, 'Légende', el('textarea', { oninput:e => d.legende = e.target.value }, d.legende)),
-    apercu, zones,
-    d.slides.length < 10 ? el('button', { onclick:() => { d.slides.push({ titre:'', texte:'', image:'' }); rendre(); } }, 'Ajouter une image') : null,
-    el('div', { class:'actions' },
-      el('button', { class:'p', onclick:async e => { const { origine, ...post } = d; edition = null; if (!await faire(e.target, 'sauver', post, 'Post enregistré')) edition = d; else rendre(); } }, 'Enregistrer'),
-      el('button', { onclick:() => aller(onglet) }, 'Annuler'),
-      d.id ? el('button', { class:'n', onclick:async e => { if (!confirm('Supprimer ce post ?')) return; edition = null; if (!await faire(e.target, 'supprimer', d.id, 'Post supprimé')) edition = d; else rendre(); } }, 'Supprimer') : null)];
+    d.slides.length > 1 ? el('div', { class:'actions' }, bouton('Retirer cette image', () => { d.slides.splice(i, 1); rendre(); }, 'n')) : null));
+  return [el('h1', {}, d.id ? 'Modifier le post' : 'Nouveau post'),
+    el('div', { class:'editeur' },
+      el('div', {},
+        bloc('Le post', null, o ? el('div', {}, statut(o)) : null,
+          el('label', {}, 'Date de publication', el('input', { type:'date', value:d.date, min:S.jour, onchange:e => d.date = e.target.value })),
+          el('label', {}, 'Légende', el('textarea', { oninput:e => d.legende = e.target.value }, d.legende))),
+        zones,
+        el('div', { class:'actions' },
+          d.slides.length < 10 ? bouton('Ajouter une image', () => { d.slides.push({ titre:'', texte:'', image:'' }); rendre(); }) : null,
+          bouton('Enregistrer', async e => { const { origine, ...post } = d; edition = null; if (!await faire(e.target, 'sauver', post, 'Post enregistré')) edition = d; else rendre(); }, 'p'),
+          bouton('Annuler', () => aller(onglet)),
+          d.id ? bouton('Supprimer', async e => { if (!confirm('Supprimer ce post ?')) return; edition = null; if (!await faire(e.target, 'supprimer', d.id, 'Post supprimé')) edition = d; else rendre(); }, 'n') : null)),
+      el('aside', {}, el('div', { class:'carte' }, el('div', { class:'tete' }, 'Aperçu'), apercu)))];
 }
 
 function reduire(fichier) {
@@ -231,14 +461,67 @@ function reduire(fichier) {
   });
 }
 
+/* ---------- habillage : menu, haut, dock, recherche ---------- */
+let replies = [];
+try { replies = JSON.parse(localStorage.getItem('replies')) || []; } catch (e) {}
+function habillage() {
+  const n = S.posts.filter(p => p.statut === 'avalider').length;
+  const courant = k => k === onglet && !edition ? 'page' : false;
+  const badge = k => k === 'valider' && n ? el('span', { class:'pastille' }, String(n)) : null;
+  const tab = (k, couleur) => el('button', { class:'tab', style:couleur ? `--c:${couleur}` : '', 'aria-current':courant(k), onclick:() => aller(k) }, ico(k), PAGES[k][0], badge(k));
+  const marque = S.config.marque || 'Mon Instagram';
+  $('menu').replaceChildren(
+    el('div', { class:'lg' }, el('span', { class:'mq' }, ico('lune')), el('div', {}, el('strong', {}, marque), el('small', {}, 'Espace Instagram'))),
+    tab('accueil'),
+    ...GROUPES.flatMap(([id, nom, couleur, pages]) => {
+      const ferme = replies.includes(id);
+      const g = el('button', { class:'grp', style:`--c:${couleur}`, 'aria-expanded':String(!ferme), onclick:() => { replies = ferme ? replies.filter(x => x !== id) : [...replies, id]; try { localStorage.setItem('replies', JSON.stringify(replies)); } catch (e) {} habillage(); } }, nom, ico('bas'));
+      return [g, ...(ferme ? [] : pages.map(k => tab(k, couleur)))];
+    }),
+    el('div', { class:'sys' + (S.actif && S.verrou ? ' on' : '') }, el('i'), el('div', {}, el('b', {}, S.actif && S.verrou ? 'Publication allumée' : 'Publication éteinte'), el('small', {}, S.actif && S.verrou ? 'Les posts validés partent' : 'Rien ne part sur le compte'))));
+  $('haut').replaceChildren(
+    el('button', { class:'rond', id:'burger', 'aria-label':'Ouvrir le menu', onclick:() => document.body.classList.toggle('tiroir') }, ico('menu')),
+    el('div', { class:'miette' }, el('span', {}, marque), el('span', {}, '/'), el('b', {}, edition ? 'Post' : PAGES[onglet][0])),
+    el('button', { class:'rech', 'aria-label':'Rechercher', onclick:ouvrirRecherche }, ico('rech'), el('span', {}, 'Rechercher'), el('kbd', {}, 'Ctrl K')),
+    el('button', { class:'rond', 'aria-label':'État du système', title:'État du système', onclick:() => aller('etat') }, ico('etat')));
+  const d = (k, nom, f, badgeK) => el('button', { 'aria-current':k ? courant(k) : false, onclick:f }, ico(k || 'menu'), nom, badgeK ? badge(badgeK) : null);
+  $('dock').replaceChildren(d('accueil', 'Accueil', () => aller('accueil')), d('planning', 'Planning', () => aller('planning')), d('valider', 'Valider', () => aller('valider'), 'valider'), d('photos', 'Photos', () => aller('photos')), d(null, 'Menu', () => document.body.classList.toggle('tiroir')));
+}
+const sansAccent = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let choix = [], sel = 0;
+function chercher() {
+  const q = sansAccent($('q').value.trim());
+  choix = [
+    ...Object.entries(PAGES).map(([k, [n]]) => ({ t:n, i:k, s:'Rubrique', f:() => aller(k) })),
+    { t:'Nouveau post', i:'plus', s:'Action', f:() => ouvrir(null) },
+    ...S.posts.map(p => ({ t:titre(p), i:'posts', s:fr(p.date, { day:'numeric', month:'short' }), x:p.legende, f:() => ouvrir(p) }))
+  ].filter(c => !q || sansAccent(c.t + ' ' + (c.x || '')).includes(q)).slice(0, 14);
+  sel = 0; dessinerChoix();
+}
+function dessinerChoix() {
+  $('res').replaceChildren(...(choix.length ? choix.map((c, i) => el('button', { class:i === sel ? 'sel' : '', onclick:c.f }, ico(c.i), el('span', {}, c.t), el('small', {}, c.s))) : [el('p', { class:'vide' }, 'Aucun résultat.')]));
+}
+function ouvrirRecherche() { if (!S) return; document.body.classList.remove('tiroir'); $('palette').style.display = 'block'; $('q').value = ''; chercher(); $('q').focus(); }
+function fermerRecherche() { $('palette').style.display = 'none'; }
+$('q').oninput = chercher;
+$('palette').onclick = e => { if (e.target.id === 'palette') fermerRecherche(); };
+$('voile').onclick = () => document.body.classList.remove('tiroir');
+addEventListener('keydown', e => {
+  const ouverte = $('palette').style.display === 'block';
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ouverte ? fermerRecherche() : ouvrirRecherche(); }
+  else if (e.key === 'Escape') { fermerRecherche(); document.body.classList.remove('tiroir'); }
+  else if (ouverte && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && choix.length) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + choix.length) % choix.length; dessinerChoix(); }
+  else if (ouverte && e.key === 'Enter' && choix[sel]) { e.preventDefault(); choix[sel].f(); }
+});
+
 function rendre() {
-  const nav = document.getElementById('nav'), m = document.getElementById('m');
-  nav.textContent = ''; nav.append(...ONGLETS.map(o => el('button', { class:'n', 'aria-current':o === onglet && !edition ? 'page' : false, onclick:() => aller(o) }, o)));
-  const contenu = edition ? editeur() : [el('h1', {}, onglet === 'Accueil' ? (S.config.marque || 'Mon Instagram') : onglet), VUES[onglet]()];
-  m.textContent = ''; m.append(...[contenu].flat(4).filter(x => x != null && x !== false));
+  document.body.dataset.ong = edition ? 'edition' : onglet;
+  habillage();
+  const contenu = edition ? editeur() : [el('h1', {}, PAGES[onglet][0]), VUES[onglet]()];
+  $('m').replaceChildren(...[contenu].flat(4).filter(x => x != null && x !== false));
 }
 
 // rafraîchit tant qu'un visuel est en préparation, sans écraser une saisie
-setInterval(() => { if (S && !edition && onglet !== 'Réglages' && S.posts.some(p => p.statut === 'preparation')) charger().then(rendre, () => {}); }, 30000);
-charger().then(rendre, e => { document.getElementById('m').textContent = e.message; });
+setInterval(() => { if (S && !edition && !['reglages','inspis','photos'].includes(onglet) && S.posts.some(p => p.statut === 'preparation')) charger().then(rendre, () => {}); }, 30000);
+charger().then(() => { rendre(); $('ouverture').classList.add('fin'); setTimeout(() => $('ouverture').remove(), 500); }, e => { $('attente').textContent = e.message; });
 </script></body></html>
