@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Mon Instagram</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Mon Instagram"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<style>
+:root{--a:#5B4B8A;--t:#1d1d1f;--g:#6e6e73;--l:#f2f2f5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--t);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;padding:8px 11px}
+main{padding:8px 16px 48px;max-width:760px;margin:0 auto}
+h1{font-size:28px;letter-spacing:-.02em;margin:14px 0 18px}
+h2{font-size:18px;margin:28px 0 10px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--l);color:var(--t);cursor:pointer}
+button.p{background:var(--a);color:#fff}
+button.n{background:none;color:var(--g)}
+button[aria-current]{background:var(--t);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label{display:block;margin:14px 0 0;font-weight:600;font-size:14px}
+input,textarea,select{display:block;width:100%;font:inherit;padding:10px;margin-top:5px;border:1px solid #d2d2d7;border-radius:10px;background:#fff;color:var(--t);font-weight:400}
+input[type=color]{height:44px;padding:4px}
+textarea{min-height:110px;resize:vertical}
+.ligne{display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer}
+.ligne>div:nth-child(2){flex:1;min-width:0}
+.ligne b,.ligne span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ligne span,.gris{color:var(--g);font-size:14px}
+.vig{width:52px;height:65px;border-radius:8px;object-fit:cover;flex:none}
+.rang{display:flex;gap:10px;overflow-x:auto;margin:10px 0;scroll-snap-type:x mandatory}
+.rang>*{flex:none;width:min(78%,300px);aspect-ratio:4/5;border-radius:12px;object-fit:cover;scroll-snap-align:start}
+.faux{display:flex;flex-direction:column;justify-content:center;padding:21px;white-space:pre-line;overflow:hidden}
+.faux b{font-size:21px;line-height:1.25}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.statut{font-size:13px;font-weight:600;white-space:nowrap}
+.avalider{color:#a35200}.valide,.publie{color:#1d7a38}.preparation,.passe{color:var(--g)}.incertain{color:#b3261e}
+.mois{display:flex;align-items:center;justify-content:space-between}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal i{font-style:normal;font-size:12px;color:var(--g);text-align:center}
+.cal button{aspect-ratio:1;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:8px;min-width:0}
+.cal button.plein{background:var(--a);color:#fff}
+.cal button.auj{outline:2px solid var(--t)}
+.cal small{font-size:10px;overflow:hidden;max-width:100%;white-space:nowrap}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.grille img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
+#info{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;padding:13px 16px;border-radius:12px;background:var(--t);color:#fff;display:none;z-index:3}
+</style></head><body>
+<nav id="nav"></nav><main id="m"><p class="gris">Chargement…</p></main><div id="info" role="status"></div>
+<script>
+// servie par Google : la clé est injectée ; hébergée sur GitHub : elle est lue après le # de l'adresse (jamais envoyée à GitHub)
+let CLE = "__CLE__";
+if (CLE.startsWith('__')) CLE = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+const API = "https://script.google.com/macros/s/AKfycbyBo2dmDh6OT9wdU-gzg7zdKXK4_tomohNLezDXAxADcRk292fsuJ259C5JOK9P1ndHwQ/exec";
+const ONGLETS = ['Accueil','Calendrier','Posts','À valider','Photos','Historique','Réglages','Mode d’emploi'];
+const NOMS = { avalider:'À valider', valide:'Validé', preparation:'En préparation', publie:'Publié', passe:'Date passée', incertain:'À vérifier sur Instagram' };
+const POLICES = [['Georgia, serif','Classique'],['system-ui, sans-serif','Moderne'],['"Trebuchet MS", sans-serif','Arrondie']];
+let S = null, PHOTOS = null, onglet = 'Accueil', edition = null, mois = null;
+
+function el(tag, attrs, ...fils) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (k.startsWith('on')) e[k] = v; else if (k === 'style') e.style.cssText = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); });
+  e.append(...fils.flat().filter(f => f != null && f !== false));
+  return e;
+}
+const fr = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o || { weekday:'long', day:'numeric', month:'long' });
+let minuterie;
+function info(t) { const i = document.getElementById('info'); i.textContent = t; i.style.display = 'block'; clearTimeout(minuterie); minuterie = setTimeout(() => i.style.display = 'none', 5000); }
+const rpc = async (action, arg = null) => {
+  if (window.google && google.script) return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko).appel(CLE, action, arg));
+  let j;
+  try { j = await (await fetch(API, { method:'POST', body:JSON.stringify({ cle:CLE, action, arg }) })).json(); }
+  catch (e) { throw new Error('Connexion impossible, réessayez'); }
+  if (j.e) throw new Error(j.e);
+  return j.v;
+};
+async function charger() { S = await rpc('etat'); }
+async function faire(bouton, action, arg, message) {
+  if (bouton) bouton.disabled = true;
+  try { await rpc(action, arg); await charger(); if (message) info(message); rendre(); return true; }
+  catch (e) { info(e.message); if (bouton) bouton.disabled = false; return false; }
+}
+function aller(o) { onglet = o; edition = null; rendre(); scrollTo(0, 0); }
+
+function faux(s) {
+  const c = S.config.couleurs || {};
+  return el('div', { class:'faux', style:`background:${c.fond};color:${c.texte};font-family:${S.config.police}` }, el('b', {}, s.titre || ''), el('p', {}, s.texte || ''));
+}
+const visuels = p => el('div', { class:'rang' }, p.images && p.images.length ? p.images.map(u => el('img', { src:u, alt:'Visuel du post' })) : p.slides.map(faux));
+const statut = p => el('span', { class:'statut ' + p.statut }, NOMS[p.statut]);
+function vignette(p) {
+  const c = S.config.couleurs || {};
+  return p.images && p.images[0] ? el('img', { class:'vig', src:p.images[0], alt:'' }) : el('div', { class:'vig', style:`background:${c.accent}` });
+}
+const ligne = p => el('div', { class:'ligne', role:'button', tabindex:0, onclick:() => ouvrir(p), onkeydown:e => { if (e.key === 'Enter') ouvrir(p); } },
+  vignette(p), el('div', {}, el('b', {}, p.slides[0].titre), el('span', {}, fr(p.date))), statut(p));
+const liste = (posts, vide) => posts.length ? posts.map(ligne) : el('p', { class:'gris' }, vide);
+const nouveau = date => el('button', { class:'p', onclick:() => ouvrir(null, date) }, 'Nouveau post');
+
+function ouvrir(p, date) {
+  edition = p ? { id:p.id, date:p.date, legende:p.legende, slides:p.slides.map(s => ({ ...s })), origine:p }
+              : { date: date || libre(), legende:'', slides:[{ titre:'', texte:'', image:'' }] };
+  if (!PHOTOS) rpc('photos').then(l => { PHOTOS = l; rendre(); }, e => info(e.message));
+  rendre(); scrollTo(0, 0);
+}
+function libre() {
+  const pris = new Set(S.posts.map(p => p.date));
+  const d = new Date(S.jour + 'T12:00:00');
+  do { d.setDate(d.getDate() + 1); } while (pris.has(d.toISOString().slice(0, 10)));
+  return d.toISOString().slice(0, 10);
+}
+
+const VUES = {
+  'Accueil'() {
+    const aValider = S.posts.filter(p => p.statut === 'avalider');
+    const suite = S.posts.filter(p => p.date >= S.jour && !['publie','incertain'].includes(p.statut));
+    const alertes = S.posts.filter(p => p.statut === 'incertain');
+    return [
+      el('p', {}, S.actif && !S.verrou ? 'La publication attend le réglage de l’installateur.' : S.actif ? 'La publication est allumée : les posts validés partent à leur date.' : 'La publication est éteinte : rien ne part sur Instagram.'),
+      el('div', { class:'actions' }, nouveau(), aValider.length ? el('button', { onclick:() => aller('À valider') }, `Valider ${aValider.length} post${aValider.length > 1 ? 's' : ''}`) : null),
+      alertes.length ? [el('h2', {}, 'À vérifier'), alertes.map(ligne)] : null,
+      el('h2', {}, 'Prochains posts'), liste(suite.slice(0, 5), 'Rien de prévu. Créez un post ou demandez-en à Claude.')
+    ];
+  },
+  'Calendrier'() {
+    mois = mois || S.jour.slice(0, 7);
+    const [a, m] = mois.split('-').map(Number);
+    const changer = n => { const d = new Date(Date.UTC(a, m - 1 + n, 1)); mois = d.toISOString().slice(0, 7); rendre(); };
+    const decalage = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7, nb = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    const cases = ['L','M','M','J','V','S','D'].map(j => el('i', {}, j));
+    for (let i = 0; i < decalage; i++) cases.push(el('span'));
+    for (let j = 1; j <= nb; j++) {
+      const date = `${mois}-${String(j).padStart(2, '0')}`, p = S.posts.find(x => x.date === date);
+      cases.push(el('button', { class:(p ? 'plein' : '') + (date === S.jour ? ' auj' : ''), disabled:!p && date < S.jour,
+        'aria-label':fr(date) + (p ? ' : ' + p.slides[0].titre : ''), onclick:() => p ? ouvrir(p) : ouvrir(null, date) },
+        String(j), el('small', {}, p ? { avalider:'à valider', valide:'validé', publie:'publié', preparation:'en cours', passe:'passé', incertain:'à voir' }[p.statut] : '')));
+    }
+    return [el('div', { class:'mois' }, el('button', { 'aria-label':'Mois précédent', onclick:() => changer(-1) }, '‹'),
+      el('h2', {}, fr(mois + '-01', { month:'long', year:'numeric' })), el('button', { 'aria-label':'Mois suivant', onclick:() => changer(1) }, '›')),
+      el('div', { class:'cal' }, cases), el('p', { class:'gris' }, 'Touchez un jour libre pour créer un post, un jour coloré pour l’ouvrir.')];
+  },
+  'Posts'() {
+    return [el('div', { class:'actions' }, nouveau()), liste(S.posts.filter(p => p.statut !== 'publie'), 'Aucun post.')];
+  },
+  'À valider'() {
+    const l = S.posts.filter(p => ['avalider','valide','preparation'].includes(p.statut));
+    if (!l.length) return el('p', { class:'gris' }, 'Rien à valider.');
+    return l.map(p => el('section', {}, el('h2', {}, fr(p.date)), statut(p), visuels(p), el('p', { style:'white-space:pre-line' }, p.legende),
+      el('div', { class:'actions' },
+        p.statut === 'avalider' ? el('button', { class:'p', onclick:e => faire(e.target, 'valider', { id:p.id, empreinte:p.empreinte, ok:true }, 'Post validé') }, 'Valider') : null,
+        p.statut === 'valide' ? el('button', { onclick:e => faire(e.target, 'valider', { id:p.id, empreinte:p.empreinte, ok:false }, 'Validation annulée') }, 'Annuler la validation') : null,
+        el('button', { onclick:() => ouvrir(p) }, 'Modifier'))));
+  },
+  'Photos'() {
+    if (!PHOTOS) { rpc('photos').then(l => { PHOTOS = l; rendre(); }, e => info(e.message)); return el('p', { class:'gris' }, 'Chargement des photos…'); }
+    const champ = el('input', { type:'file', accept:'image/*', multiple:true, onchange:async e => {
+      const fichiers = [...e.target.files]; e.target.disabled = true; info('Envoi en cours…');
+      try { for (const f of fichiers) await rpc('photo', await reduire(f)); PHOTOS = await rpc('photos'); info('Photos ajoutées'); }
+      catch (err) { info(err.message || 'Cette image ne peut pas être lue'); }
+      rendre();
+    } });
+    return [el('label', {}, 'Ajouter des photos', champ),
+      el('p', { class:'gris' }, 'N’envoyez que des photos que vous avez le droit d’utiliser. Pas de visage sans l’accord de la personne.'),
+      PHOTOS.length ? el('div', { class:'grille' }, PHOTOS.map(f => el('div', {}, el('img', { src:f.url, alt:f.nom }),
+        el('button', { class:'n', onclick:async e => { if (confirm('Supprimer cette photo ?') && await faire(e.target, 'supprimerPhoto', f.nom)) { PHOTOS = null; rendre(); } } }, 'Supprimer')))) : el('p', { class:'gris' }, 'Aucune photo.')];
+  },
+  'Historique'() {
+    return liste(S.posts.filter(p => ['publie','incertain','passe'].includes(p.statut)).reverse(), 'Aucun post publié pour l’instant.');
+  },
+  'Réglages'() {
+    const c = S.config, champ = (nom, props) => el('input', { name:nom, ...props });
+    const form = el('form', { onsubmit:e => { e.preventDefault(); const f = e.target.elements;
+      faire(e.submitter, 'reglages', { marque:f.marque.value, signature:f.signature.value, police:f.police.value, couleurs:{ fond:f.fond.value, texte:f.texte.value, accent:f.accent.value } }, 'Réglages enregistrés'); } },
+      el('label', {}, 'Nom de la marque', champ('marque', { value:c.marque || '', required:true })),
+      el('label', {}, 'Signature en bas des visuels', champ('signature', { value:c.signature || '' })),
+      el('label', {}, 'Écriture', el('select', { name:'police' }, POLICES.map(([v, n]) => el('option', { value:v, selected:v === c.police }, n)))),
+      [['fond','Couleur du fond'],['texte','Couleur du texte'],['accent','Couleur d’accent']].map(([k, n]) => el('label', {}, n, champ(k, { type:'color', value:c.couleurs[k] }))),
+      el('p', { class:'gris' }, 'Après un changement de style, les posts à venir sont à valider de nouveau.'),
+      el('div', { class:'actions' }, el('button', { class:'p' }, 'Enregistrer')));
+    return [el('h2', {}, 'Publication'),
+      el('p', {}, S.actif ? 'Allumée. Les posts validés partent à leur date.' : 'Éteinte. Rien ne part sur Instagram.'),
+      !S.verrou ? el('p', { class:'gris' }, 'Le verrou de l’installateur est encore fermé : rien ne partira avant qu’il soit ouvert.') : null,
+      el('button', { class:S.actif ? '' : 'p', onclick:e => { if (confirm(S.actif ? 'Éteindre la publication ?' : 'Allumer la publication ? Les posts validés partiront sur Instagram.')) faire(e.target, 'interrupteur', !S.actif); } }, S.actif ? 'Éteindre la publication' : 'Allumer la publication'),
+      el('h2', {}, 'Style des visuels'), form];
+  },
+  'Mode d’emploi'() {
+    return [
+      ['Créer un post','Demandez à Claude, ou touchez « Nouveau post » et écrivez-le vous-même.'],
+      ['Valider','Un post part seulement si vous l’avez validé. Après une modification, validez-le de nouveau.'],
+      ['En préparation','Le visuel se fabrique, cela prend une à deux minutes.'],
+      ['Heure de publication','18 h l’été, 17 h l’hiver, au jour prévu. Un seul post par jour.'],
+      ['Tout arrêter','Réglages, puis « Éteindre la publication ».'],
+      ['Ce lien','Il donne accès à votre Instagram. Ne le transmettez à personne.']
+    ].map(([t, d]) => [el('h2', {}, t), el('p', {}, d)]);
+  }
+};
+
+function editeur() {
+  const d = edition, o = d.origine, fige = o && ['publie','incertain'].includes(o.statut);
+  if (fige) return [el('h1', {}, fr(d.date)), statut(o), visuels(o), el('p', { style:'white-space:pre-line' }, o.legende), el('button', { onclick:() => aller(onglet) }, 'Retour')];
+  const apercu = el('div', { class:'rang' });
+  const redessiner = () => { apercu.textContent = ''; apercu.append(...d.slides.map(faux)); };
+  const saisir = (obj, k) => e => { obj[k] = e.target.value; redessiner(); };
+  redessiner();
+  const zones = d.slides.map((s, i) => el('section', {}, el('h2', {}, 'Image ' + (i + 1)),
+    el('label', {}, 'Titre', el('input', { value:s.titre || '', oninput:saisir(s, 'titre') })),
+    el('label', {}, 'Texte', el('textarea', { oninput:saisir(s, 'texte') }, s.texte || '')),
+    el('label', {}, 'Photo', el('select', { onchange:saisir(s, 'image') }, el('option', { value:'' }, 'Sans photo'),
+      [...new Set([...(PHOTOS || []).map(f => f.nom), s.image].filter(Boolean))].map(n => el('option', { value:n, selected:n === s.image }, n)))),
+    d.slides.length > 1 ? el('button', { class:'n', onclick:() => { d.slides.splice(i, 1); rendre(); } }, 'Retirer cette image') : null));
+  return [el('h1', {}, d.id ? 'Modifier le post' : 'Nouveau post'), o ? statut(o) : null,
+    el('label', {}, 'Date de publication', el('input', { type:'date', value:d.date, min:S.jour, onchange:e => d.date = e.target.value })),
+    el('label', {}, 'Légende', el('textarea', { oninput:e => d.legende = e.target.value }, d.legende)),
+    apercu, zones,
+    d.slides.length < 10 ? el('button', { onclick:() => { d.slides.push({ titre:'', texte:'', image:'' }); rendre(); } }, 'Ajouter une image') : null,
+    el('div', { class:'actions' },
+      el('button', { class:'p', onclick:async e => { const { origine, ...post } = d; edition = null; if (!await faire(e.target, 'sauver', post, 'Post enregistré')) edition = d; else rendre(); } }, 'Enregistrer'),
+      el('button', { onclick:() => aller(onglet) }, 'Annuler'),
+      d.id ? el('button', { class:'n', onclick:async e => { if (!confirm('Supprimer ce post ?')) return; edition = null; if (!await faire(e.target, 'supprimer', d.id, 'Post supprimé')) edition = d; else rendre(); } }, 'Supprimer') : null)];
+}
+
+function reduire(fichier) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(fichier), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = el('canvas', { width:Math.round(img.width * k), height:Math.round(img.height * k) });
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const base = fichier.name.replace(/\.[^.]*$/, '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'photo';
+      ok({ nom:`${base}-${Date.now().toString(36)}.jpg`, donnees:c.toDataURL('image/jpeg', .85).split(',')[1] });
+    };
+    img.onerror = () => ko(new Error('Cette image ne peut pas être lue'));
+    img.src = url;
+  });
+}
+
+function rendre() {
+  const nav = document.getElementById('nav'), m = document.getElementById('m');
+  nav.textContent = ''; nav.append(...ONGLETS.map(o => el('button', { class:'n', 'aria-current':o === onglet && !edition ? 'page' : false, onclick:() => aller(o) }, o)));
+  const contenu = edition ? editeur() : [el('h1', {}, onglet === 'Accueil' ? (S.config.marque || 'Mon Instagram') : onglet), VUES[onglet]()];
+  m.textContent = ''; m.append(...[contenu].flat(4).filter(x => x != null && x !== false));
+}
+
+// rafraîchit tant qu'un visuel est en préparation, sans écraser une saisie
+setInterval(() => { if (S && !edition && onglet !== 'Réglages' && S.posts.some(p => p.statut === 'preparation')) charger().then(rendre, () => {}); }, 30000);
+charger().then(rendre, e => { document.getElementById('m').textContent = e.message; });
+</script></body></html>
